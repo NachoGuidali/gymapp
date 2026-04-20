@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+
+{% block title %}Dashboard - {% if tenant %}{{ tenant.name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+    <p class="text-gray-500">Resumen del día de hoy</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Reservas hoy</p>
+        <p class="text-3xl font-bold text-gray-900">{{ today_reservations }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Membresías activas</p>
+        <p class="text-3xl font-bold text-gray-900">{{ active_memberships }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Pagos pendientes</p>
+        <p class="text-3xl font-bold text-yellow-600">{{ pending_payments }}</p>
+    </div>
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Ingresos hoy</p>
+        <p class="text-3xl font-bold text-green-600">${{ today_revenue }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <a href="{% url 'dashboard:agenda' %}" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors">
+        <div class="text-2xl mb-2">📅</div>
+        <h3 class="font-semibold text-gray-900">Agenda del día</h3>
+        <p class="text-sm text-gray-500">Ver todas las reservas de hoy</p>
+    </a>
+    <a href="{% url 'dashboard:members' %}" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors">
+        <div class="text-2xl mb-2">👥</div>
+        <h3 class="font-semibold text-gray-900">Socios</h3>
+        <p class="text-sm text-gray-500">Gestionar usuarios y membresías</p>
+    </a>
+    <a href="{% url 'dashboard:revenue' %}" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors">
+        <div class="text-2xl mb-2">💰</div>
+        <h3 class="font-semibold text-gray-900">Ingresos</h3>
+        <p class="text-sm text-gray-500">Ver historial de pagos</p>
+    </a>
+</div>
+{% endblock %}

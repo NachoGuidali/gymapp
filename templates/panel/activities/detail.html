@@ -1,0 +1,107 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ activity.name }}{% endblock %}
+{% block page_title %}{{ activity.name }}{% endblock %}
+{% block page_subtitle %}{{ activity.get_activity_type_display }} · ${{ activity.price }} · {{ activity.capacity }} cupo{{ activity.capacity|pluralize }}{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'panel:activity_edit' activity.pk %}" class="border border-gray-300 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-50">
+    Editar
+</a>
+<form method="post" action="{% url 'panel:activity_toggle' activity.pk %}" class="inline">
+    {% csrf_token %}
+    <button type="submit" class="{% if activity.is_active %}bg-red-50 text-red-600 border border-red-200{% else %}bg-green-50 text-green-700 border border-green-200{% endif %} text-sm font-medium px-4 py-2 rounded-lg hover:opacity-80">
+        {% if activity.is_active %}Desactivar{% else %}Activar{% endif %}
+    </button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Horarios -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-900">Horarios recurrentes</h2>
+            <a href="{% url 'panel:schedule_create' activity.pk %}" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">
+                + Agregar
+            </a>
+        </div>
+        {% if schedules %}
+        <ul class="divide-y divide-gray-50">
+            {% for s in schedules %}
+            <li class="flex items-center justify-between px-5 py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ s.get_day_of_week_display }}</p>
+                    <p class="text-xs text-gray-500">{{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}</p>
+                </div>
+                <form method="post" action="{% url 'panel:schedule_delete' s.pk %}" onsubmit="return confirm('¿Eliminar este horario?')">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs text-red-500 hover:text-red-700">Eliminar</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="px-5 py-4 border-t border-gray-100">
+            <a href="{% url 'panel:generate_slots' activity.pk %}" class="block w-full text-center bg-gray-900 text-white text-sm font-medium py-2.5 rounded-lg hover:bg-gray-700 transition-colors">
+                Generar turnos desde horarios →
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center py-10 text-gray-400 text-sm">
+            <p>Sin horarios. <a href="{% url 'panel:schedule_create' activity.pk %}" class="text-blue-600 hover:underline">Agregar horario</a></p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Próximos turnos -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-900">Próximos turnos</h2>
+            <span class="text-xs text-gray-400">{{ upcoming_slots.count }} turno{{ upcoming_slots.count|pluralize }}</span>
+        </div>
+        {% if upcoming_slots %}
+        <div class="overflow-y-auto max-h-80">
+            <table class="w-full text-xs">
+                <thead class="bg-gray-50 sticky top-0">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-gray-500">Fecha</th>
+                        <th class="px-4 py-2 text-left text-gray-500">Horario</th>
+                        <th class="px-4 py-2 text-center text-gray-500">Cupo</th>
+                        <th class="px-4 py-2"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for slot in upcoming_slots %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-2 text-gray-700">{{ slot.date|date:"d/m/Y" }}</td>
+                        <td class="px-4 py-2 text-gray-600">{{ slot.start_time|time:"H:i" }}</td>
+                        <td class="px-4 py-2 text-center">
+                            <span class="{% if slot.is_full %}text-red-600 font-semibold{% else %}text-green-700{% endif %}">
+                                {{ slot.available_spots }}/{{ slot.capacity }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2 text-right">
+                            <form method="post" action="{% url 'panel:slot_delete' slot.pk %}" onsubmit="return confirm('¿Eliminar turno?')">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-400 hover:text-red-600">✕</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-10 text-gray-400 text-sm">
+            <p>Sin turnos próximos.</p>
+            {% if schedules %}
+            <a href="{% url 'panel:generate_slots' activity.pk %}" class="text-blue-600 hover:underline mt-1 block">Generar turnos</a>
+            {% else %}
+            <p class="mt-1">Primero configurá los horarios.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

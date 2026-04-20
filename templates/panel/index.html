@@ -1,0 +1,105 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Resumen{% endblock %}
+{% block page_title %}Resumen del día{% endblock %}
+{% block page_subtitle %}{{ today|date:"l j \d\e F \d\e Y" }}{% endblock %}
+
+{% block content %}
+<!-- KPIs -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <p class="text-xs text-gray-500 mb-1">Reservas hoy</p>
+        <p class="text-3xl font-bold text-gray-900">{{ today_reservations_count }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <p class="text-xs text-gray-500 mb-1">Membresías activas</p>
+        <p class="text-3xl font-bold text-gray-900">{{ active_memberships_count }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <p class="text-xs text-gray-500 mb-1">Pagos pendientes</p>
+        <p class="text-3xl font-bold text-yellow-500">{{ pending_payments_count }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <p class="text-xs text-gray-500 mb-1">Ingresos hoy</p>
+        <p class="text-3xl font-bold text-green-600">${{ today_revenue }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+        <p class="text-xs text-gray-500 mb-1">Ingresos esta semana</p>
+        <p class="text-3xl font-bold text-blue-600">${{ week_revenue }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Reservas de hoy -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-900">Reservas de hoy</h2>
+            <a href="{% url 'panel:reservation_list' %}" class="text-xs text-blue-600 hover:underline">Ver todas →</a>
+        </div>
+        {% if recent_reservations %}
+        <ul class="divide-y divide-gray-50">
+            {% for r in recent_reservations %}
+            <li class="flex items-center justify-between px-5 py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ r.user.get_full_name|default:r.user.email }}</p>
+                    <p class="text-xs text-gray-500">{{ r.slot.activity.name }} · {{ r.slot.start_time|time:"H:i" }}</p>
+                </div>
+                {% if r.status == 'confirmed' %}
+                    <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Confirmada</span>
+                {% elif r.status == 'pending' %}
+                    <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">Pendiente</span>
+                {% else %}
+                    <span class="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full">{{ r.get_status_display }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center py-10 text-gray-400 text-sm">Sin reservas para hoy</div>
+        {% endif %}
+    </div>
+
+    <!-- Membresías por vencer -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-900">Vencen esta semana</h2>
+            <a href="{% url 'panel:membership_list' %}" class="text-xs text-blue-600 hover:underline">Ver todas →</a>
+        </div>
+        {% if expiring_memberships %}
+        <ul class="divide-y divide-gray-50">
+            {% for m in expiring_memberships %}
+            <li class="flex items-center justify-between px-5 py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ m.user.get_full_name|default:m.user.email }}</p>
+                    <p class="text-xs text-gray-500">{{ m.plan.name }}</p>
+                </div>
+                <span class="text-xs font-medium text-orange-600">Vence {{ m.end_date|date:"d/m" }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center py-10 text-gray-400 text-sm">Ninguna membresía vence esta semana</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Accesos rápidos -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+    <a href="{% url 'panel:member_add' %}" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors text-center">
+        <div class="text-2xl mb-1">➕</div>
+        <p class="text-sm font-medium text-gray-700">Nuevo socio</p>
+    </a>
+    <a href="{% url 'panel:membership_assign' %}" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors text-center">
+        <div class="text-2xl mb-1">🏋️</div>
+        <p class="text-sm font-medium text-gray-700">Asignar membresía</p>
+    </a>
+    <a href="{% url 'panel:payment_register' %}" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors text-center">
+        <div class="text-2xl mb-1">💵</div>
+        <p class="text-sm font-medium text-gray-700">Registrar pago</p>
+    </a>
+    <a href="{% url 'panel:activity_create' %}" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:border-blue-300 transition-colors text-center">
+        <div class="text-2xl mb-1">🏃</div>
+        <p class="text-sm font-medium text-gray-700">Nueva actividad</p>
+    </a>
+</div>
+{% endblock %}

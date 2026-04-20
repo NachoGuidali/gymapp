@@ -1,0 +1,39 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Nuevo horario{% endblock %}
+{% block page_title %}Nuevo horario{% endblock %}
+{% block page_subtitle %}{{ activity.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-md">
+    <form method="post" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+        {% csrf_token %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Día de la semana</label>
+            {{ form.day_of_week }}
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Hora inicio</label>
+                {{ form.start_time }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Hora fin</label>
+                {{ form.end_time }}
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            {{ form.is_active }}
+            <label class="text-sm font-medium text-gray-700">Activo</label>
+        </div>
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700">
+                Guardar
+            </button>
+            <a href="{% url 'panel:activity_detail' activity.pk %}" class="border border-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-50">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

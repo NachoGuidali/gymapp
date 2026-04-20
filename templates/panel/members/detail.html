@@ -1,0 +1,111 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}{{ member.get_full_name|default:member.email }}{% endblock %}
+{% block page_title %}{{ member.get_full_name|default:member.email }}{% endblock %}
+{% block page_subtitle %}{{ member.email }} {% if member.phone %}· {{ member.phone }}{% endif %}{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'panel:membership_assign' %}?user={{ member.pk }}" class="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700">
+    + Asignar membresía
+</a>
+<a href="{% url 'panel:payment_register' %}?user={{ member.pk }}" class="border border-gray-300 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-50">
+    Registrar pago
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Membresías -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-900">Membresías</h2>
+            </div>
+            {% if memberships %}
+            <ul class="divide-y divide-gray-50">
+                {% for m in memberships %}
+                <li class="px-5 py-4">
+                    <div class="flex items-start justify-between mb-1">
+                        <p class="text-sm font-medium text-gray-900">{{ m.plan.name }}</p>
+                        {% if m.is_active %}
+                            <span class="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded-full">Activa</span>
+                        {% elif m.status == 'expired' %}
+                            <span class="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded-full">Vencida</span>
+                        {% else %}
+                            <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">{{ m.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-gray-500">{{ m.start_date|date:"d/m/Y" }} – {{ m.end_date|date:"d/m/Y" }}</p>
+                    {% if m.status == 'active' %}
+                    <form method="post" action="{% url 'panel:membership_cancel' m.pk %}" onsubmit="return confirm('¿Suspender membresía?')" class="mt-2">
+                        {% csrf_token %}
+                        <button type="submit" class="text-xs text-red-500 hover:text-red-700">Suspender</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="text-center py-8 text-gray-400 text-sm">Sin membresías</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Reservas recientes -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-900">Reservas recientes</h2>
+            </div>
+            {% if reservations %}
+            <ul class="divide-y divide-gray-50">
+                {% for r in reservations %}
+                <li class="px-5 py-3">
+                    <p class="text-sm font-medium text-gray-900">{{ r.slot.activity.name }}</p>
+                    <p class="text-xs text-gray-500">{{ r.slot.date|date:"d/m/Y" }} {{ r.slot.start_time|time:"H:i" }}</p>
+                    <span class="text-xs {% if r.status == 'confirmed' %}text-green-600{% elif r.status == 'cancelled' %}text-red-500{% else %}text-yellow-600{% endif %}">
+                        {{ r.get_status_display }}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="text-center py-8 text-gray-400 text-sm">Sin reservas</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pagos -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-900">Pagos</h2>
+            </div>
+            {% if payments %}
+            <ul class="divide-y divide-gray-50">
+                {% for p in payments %}
+                <li class="flex items-center justify-between px-5 py-3">
+                    <div>
+                        <p class="text-sm text-gray-700">{{ p.get_payment_type_display }}</p>
+                        <p class="text-xs text-gray-400">{{ p.created_at|date:"d/m/Y" }} · {{ p.get_method_display }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-semibold {% if p.status == 'approved' %}text-green-700{% else %}text-gray-500{% endif %}">${{ p.amount }}</p>
+                        <p class="text-xs text-gray-400">{{ p.get_status_display }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="text-center py-8 text-gray-400 text-sm">Sin pagos</div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'panel:member_list' %}" class="text-sm text-blue-600 hover:underline">← Volver a socios</a>
+</div>
+{% endblock %}

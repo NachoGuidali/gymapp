@@ -1,0 +1,88 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Reservas{% endblock %}
+{% block page_title %}Reservas{% endblock %}
+{% block page_subtitle %}{{ filter_date|date:"l j \d\e F" }}{% endblock %}
+
+{% block content %}
+<!-- Filtros -->
+<div class="flex flex-wrap items-center gap-3 mb-5">
+    <form method="get" class="flex items-center gap-2">
+        <input type="date" name="date" value="{{ filter_date|date:'Y-m-d' }}"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <button type="submit" class="bg-gray-900 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-700">
+            Ir
+        </button>
+    </form>
+    <div class="flex gap-2">
+        <a href="?date={{ filter_date|date:'Y-m-d' }}" class="text-sm px-3 py-1.5 rounded-lg {% if not status_filter %}bg-gray-900 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Todas</a>
+        <a href="?date={{ filter_date|date:'Y-m-d' }}&status=pending" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'pending' %}bg-yellow-500 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Pendientes</a>
+        <a href="?date={{ filter_date|date:'Y-m-d' }}&status=confirmed" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'confirmed' %}bg-green-600 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Confirmadas</a>
+        <a href="?date={{ filter_date|date:'Y-m-d' }}&status=cancelled" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'cancelled' %}bg-red-600 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Canceladas</a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if reservations %}
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+            <tr>
+                <th class="px-5 py-3 text-left">Horario</th>
+                <th class="px-5 py-3 text-left">Actividad</th>
+                <th class="px-5 py-3 text-left">Socio</th>
+                <th class="px-5 py-3 text-left">Estado</th>
+                <th class="px-5 py-3 text-left">Acciones</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+            {% for r in reservations %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-5 py-3 font-medium text-gray-900">
+                    {{ r.slot.start_time|time:"H:i" }} – {{ r.slot.end_time|time:"H:i" }}
+                </td>
+                <td class="px-5 py-3 text-gray-700">{{ r.slot.activity.name }}</td>
+                <td class="px-5 py-3">
+                    <a href="{% url 'panel:member_detail' r.user.pk %}" class="text-gray-900 hover:text-blue-600">
+                        {{ r.user.get_full_name|default:r.user.email }}
+                    </a>
+                </td>
+                <td class="px-5 py-3">
+                    {% if r.status == 'confirmed' %}
+                        <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Confirmada</span>
+                    {% elif r.status == 'pending' %}
+                        <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">Pendiente</span>
+                    {% elif r.status == 'cancelled' %}
+                        <span class="text-xs px-2 py-1 bg-red-100 text-red-600 rounded-full">Cancelada</span>
+                    {% else %}
+                        <span class="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full">Completada</span>
+                    {% endif %}
+                </td>
+                <td class="px-5 py-3">
+                    <div class="flex items-center gap-3">
+                        {% if r.status == 'pending' %}
+                        <form method="post" action="{% url 'panel:reservation_confirm' r.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs text-green-600 font-medium hover:underline">Confirmar</button>
+                        </form>
+                        {% endif %}
+                        {% if r.status in 'pending,confirmed' %}
+                        <form method="post" action="{% url 'panel:reservation_cancel' r.pk %}" onsubmit="return confirm('¿Cancelar reserva?')">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs text-red-500 hover:underline">Cancelar</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">📅</div>
+        <p class="font-medium">Sin reservas para este día</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

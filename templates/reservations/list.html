@@ -1,0 +1,60 @@
+{% extends "base/base.html" %}
+
+{% block title %}Mis reservas{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Mis reservas</h1>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if reservations %}
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+            <tr>
+                <th class="px-6 py-3 text-left">Actividad</th>
+                <th class="px-6 py-3 text-left">Fecha</th>
+                <th class="px-6 py-3 text-left">Horario</th>
+                <th class="px-6 py-3 text-left">Estado</th>
+                <th class="px-6 py-3 text-left">Acciones</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for reservation in reservations %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ reservation.slot.activity.name }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ reservation.slot.date|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4 text-gray-600">
+                    {{ reservation.slot.start_time|time:"H:i" }} – {{ reservation.slot.end_time|time:"H:i" }}
+                </td>
+                <td class="px-6 py-4">
+                    {% if reservation.status == 'confirmed' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Confirmada</span>
+                    {% elif reservation.status == 'pending' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pendiente</span>
+                    {% elif reservation.status == 'cancelled' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Cancelada</span>
+                    {% else %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">Completada</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    {% if reservation.is_cancellable %}
+                    <form method="post" action="{% url 'reservations:cancel' reservation.pk %}" onsubmit="return confirm('¿Cancelar esta reserva?')">
+                        {% csrf_token %}
+                        <button type="submit" class="text-red-600 hover:underline text-xs">Cancelar</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">📋</div>
+        <p class="font-medium">No tenés reservas todavía</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Planes{% endblock %}
+{% block page_title %}Planes de membresía{% endblock %}
+{% block page_subtitle %}Configurá los planes que ofrecés{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'panel:membership_plan_create' %}" class="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700">
+    + Nuevo plan
+</a>
+{% endblock %}
+
+{% block content %}
+{% if plans %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for plan in plans %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div class="flex items-start justify-between mb-3">
+            <h3 class="font-bold text-gray-900 text-lg">{{ plan.name }}</h3>
+            {% if plan.is_active %}
+                <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Activo</span>
+            {% else %}
+                <span class="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full">Inactivo</span>
+            {% endif %}
+        </div>
+        {% if plan.description %}<p class="text-sm text-gray-500 mb-3">{{ plan.description }}</p>{% endif %}
+        <p class="text-3xl font-extrabold text-gray-900 mb-1">${{ plan.price }}</p>
+        <p class="text-xs text-gray-400 mb-3">por mes</p>
+        <p class="text-sm text-gray-600 mb-4">
+            {% if plan.sessions_per_week %}{{ plan.sessions_per_week }} clases/semana{% else %}Clases ilimitadas{% endif %}
+        </p>
+        <p class="text-xs text-gray-400 mb-4">{{ plan.active_count }} socio{{ plan.active_count|pluralize }} activo{{ plan.active_count|pluralize }}</p>
+        <a href="{% url 'panel:membership_plan_edit' plan.pk %}" class="block text-center border border-gray-300 text-gray-700 text-sm font-medium py-2 rounded-lg hover:bg-gray-50">
+            Editar
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 text-center py-16 text-gray-400">
+    <div class="text-4xl mb-3">📋</div>
+    <p class="font-medium text-gray-600 mb-2">No hay planes creados</p>
+    <a href="{% url 'panel:membership_plan_create' %}" class="inline-block mt-2 bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700 text-sm">
+        Crear primer plan
+    </a>
+</div>
+{% endif %}
+{% endblock %}

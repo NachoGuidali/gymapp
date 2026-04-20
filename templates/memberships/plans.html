@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+
+{% block title %}Planes de membresía{% endblock %}
+
+{% block content %}
+<div class="mb-8 text-center">
+    <h1 class="text-3xl font-bold text-gray-900">Planes disponibles</h1>
+    <p class="text-gray-500 mt-2">Elegí el plan que mejor se adapta a vos</p>
+</div>
+
+{% if plans %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+    {% for plan in plans %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col">
+        <h3 class="text-xl font-bold text-gray-900 mb-2">{{ plan.name }}</h3>
+        {% if plan.description %}
+        <p class="text-gray-500 text-sm mb-4">{{ plan.description }}</p>
+        {% endif %}
+        <div class="text-3xl font-extrabold text-gray-900 mb-2">${{ plan.price }}</div>
+        <p class="text-gray-400 text-sm mb-6">por mes</p>
+        {% if plan.sessions_per_week %}
+        <p class="text-sm text-gray-600 mb-6">{{ plan.sessions_per_week }} clases por semana</p>
+        {% else %}
+        <p class="text-sm text-gray-600 mb-6">Clases ilimitadas</p>
+        {% endif %}
+        <div class="mt-auto">
+            <form method="post" action="{% url 'memberships:create' %}">
+                {% csrf_token %}
+                <input type="hidden" name="plan_id" value="{{ plan.pk }}">
+                <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-xl hover:bg-blue-700 transition-colors">
+                    Elegir plan
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 text-gray-400">
+    <div class="text-4xl mb-3">📋</div>
+    <p class="font-medium">No hay planes disponibles en este momento</p>
+</div>
+{% endif %}
+
+<div class="mt-8 text-center">
+    <a href="{% url 'memberships:list' %}" class="text-sm text-blue-600 hover:underline">← Ver mis membresías</a>
+</div>
+{% endblock %}

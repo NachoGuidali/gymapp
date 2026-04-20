@@ -1,0 +1,54 @@
+{% extends "base/base.html" %}
+
+{% block title %}Mis pagos{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Mis pagos</h1>
+    <p class="text-gray-500">Historial de pagos y estado de cuenta</p>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if payments %}
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+            <tr>
+                <th class="px-6 py-3 text-left">Fecha</th>
+                <th class="px-6 py-3 text-left">Tipo</th>
+                <th class="px-6 py-3 text-left">Método</th>
+                <th class="px-6 py-3 text-left">Estado</th>
+                <th class="px-6 py-3 text-right">Monto</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for payment in payments %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-gray-600">{{ payment.created_at|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4 text-gray-700">{{ payment.get_payment_type_display }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ payment.get_method_display }}</td>
+                <td class="px-6 py-4">
+                    {% if payment.status == 'approved' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Aprobado</span>
+                    {% elif payment.status == 'pending' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pendiente</span>
+                    {% elif payment.status == 'rejected' %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">Rechazado</span>
+                    {% else %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">Reembolsado</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-right font-semibold {% if payment.status == 'approved' %}text-green-700{% else %}text-gray-700{% endif %}">
+                    ${{ payment.amount }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">💳</div>
+        <p class="font-medium">No tenés pagos registrados</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

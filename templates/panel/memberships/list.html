@@ -1,0 +1,79 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Membresías{% endblock %}
+{% block page_title %}Membresías{% endblock %}
+{% block page_subtitle %}Control de membresías activas y vencidas{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'panel:membership_assign' %}" class="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700">
+    + Asignar membresía
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Filtro de estado -->
+<div class="flex gap-2 mb-5">
+    <a href="{% url 'panel:membership_list' %}" class="text-sm px-3 py-1.5 rounded-lg {% if not status_filter %}bg-gray-900 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Todas</a>
+    <a href="?status=active" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'active' %}bg-green-600 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Activas</a>
+    <a href="?status=expired" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'expired' %}bg-red-600 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Vencidas</a>
+    <a href="?status=suspended" class="text-sm px-3 py-1.5 rounded-lg {% if status_filter == 'suspended' %}bg-yellow-600 text-white{% else %}border border-gray-300 text-gray-600 hover:bg-gray-50{% endif %}">Suspendidas</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if memberships %}
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+            <tr>
+                <th class="px-5 py-3 text-left">Socio</th>
+                <th class="px-5 py-3 text-left">Plan</th>
+                <th class="px-5 py-3 text-left">Inicio</th>
+                <th class="px-5 py-3 text-left">Vencimiento</th>
+                <th class="px-5 py-3 text-left">Estado</th>
+                <th class="px-5 py-3"></th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+            {% for m in memberships %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-5 py-3">
+                    <a href="{% url 'panel:member_detail' m.user.pk %}" class="font-medium text-gray-900 hover:text-blue-600">
+                        {{ m.user.get_full_name|default:m.user.email }}
+                    </a>
+                    <p class="text-xs text-gray-400">{{ m.user.email }}</p>
+                </td>
+                <td class="px-5 py-3 text-gray-700">{{ m.plan.name }}</td>
+                <td class="px-5 py-3 text-gray-600">{{ m.start_date|date:"d/m/Y" }}</td>
+                <td class="px-5 py-3">
+                    <span class="{% if m.end_date < today %}text-red-600 font-medium{% else %}text-gray-600{% endif %}">
+                        {{ m.end_date|date:"d/m/Y" }}
+                    </span>
+                </td>
+                <td class="px-5 py-3">
+                    {% if m.status == 'active' %}
+                        <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Activa</span>
+                    {% elif m.status == 'expired' %}
+                        <span class="text-xs px-2 py-1 bg-red-100 text-red-600 rounded-full">Vencida</span>
+                    {% else %}
+                        <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">Suspendida</span>
+                    {% endif %}
+                </td>
+                <td class="px-5 py-3 text-right">
+                    {% if m.status == 'active' %}
+                    <form method="post" action="{% url 'panel:membership_cancel' m.pk %}" onsubmit="return confirm('¿Suspender membresía?')" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-xs text-red-500 hover:text-red-700">Suspender</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">🏋️</div>
+        <p class="font-medium">No hay membresías{% if status_filter %} con este estado{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

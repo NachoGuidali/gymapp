@@ -1,0 +1,65 @@
+{% extends "panel/base_panel.html" %}
+
+{% block title %}Actividades{% endblock %}
+{% block page_title %}Canchas y clases{% endblock %}
+{% block page_subtitle %}Gestioná tus actividades, horarios y turnos{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'panel:activity_create' %}" class="bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-700">
+    + Nueva actividad
+</a>
+{% endblock %}
+
+{% block content %}
+{% if activities %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for activity in activities %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        {% if activity.image %}
+            <img src="{{ activity.image.url }}" class="w-full h-32 object-cover">
+        {% else %}
+            <div class="w-full h-32 bg-gradient-to-br {% if activity.activity_type == 'court' %}from-green-400 to-emerald-600{% else %}from-blue-400 to-indigo-600{% endif %} flex items-center justify-center text-4xl">
+                {% if activity.activity_type == 'court' %}⚽{% else %}🏋️{% endif %}
+            </div>
+        {% endif %}
+        <div class="p-5">
+            <div class="flex items-start justify-between mb-2">
+                <div>
+                    <h3 class="font-bold text-gray-900">{{ activity.name }}</h3>
+                    <p class="text-xs text-gray-500">{{ activity.get_activity_type_display }}</p>
+                </div>
+                {% if activity.is_active %}
+                    <span class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-full">Activa</span>
+                {% else %}
+                    <span class="text-xs px-2 py-1 bg-gray-100 text-gray-500 rounded-full">Inactiva</span>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-600 mb-4">
+                <span>👤 {{ activity.capacity }} cupo{{ activity.capacity|pluralize }}</span>
+                <span>⏱ {{ activity.duration_minutes }} min</span>
+                <span>💲 ${{ activity.price }}</span>
+            </div>
+            <div class="text-xs text-gray-400 mb-4">{{ activity.total_slots }} turno{{ activity.total_slots|pluralize }} próximos</div>
+            <div class="flex gap-2">
+                <a href="{% url 'panel:activity_detail' activity.pk %}" class="flex-1 text-center bg-gray-900 text-white text-xs font-medium py-2 rounded-lg hover:bg-gray-700">
+                    Ver detalle
+                </a>
+                <a href="{% url 'panel:activity_edit' activity.pk %}" class="text-xs px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600">
+                    Editar
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 text-center py-20 text-gray-400">
+    <div class="text-5xl mb-4">🏃</div>
+    <p class="font-medium text-gray-600 mb-2">No hay actividades todavía</p>
+    <p class="text-sm mb-6">Creá tu primera cancha o clase</p>
+    <a href="{% url 'panel:activity_create' %}" class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-blue-700">
+        + Nueva actividad
+    </a>
+</div>
+{% endif %}
+{% endblock %}

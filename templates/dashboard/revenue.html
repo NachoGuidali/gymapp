@@ -1,0 +1,46 @@
+{% extends "base/base.html" %}
+
+{% block title %}Ingresos{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Ingresos</h1>
+    <p class="text-gray-500">Historial de pagos aprobados</p>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if payments %}
+    <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+            <tr>
+                <th class="px-6 py-3 text-left">Fecha</th>
+                <th class="px-6 py-3 text-left">Cliente</th>
+                <th class="px-6 py-3 text-left">Tipo</th>
+                <th class="px-6 py-3 text-left">Método</th>
+                <th class="px-6 py-3 text-right">Monto</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for payment in payments %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-gray-600">{{ payment.paid_at|date:"d/m/Y H:i"|default:payment.created_at|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4 text-gray-700">{{ payment.user.get_full_name|default:payment.user.email }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ payment.get_payment_type_display }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ payment.get_method_display }}</td>
+                <td class="px-6 py-4 text-right font-semibold text-green-700">${{ payment.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">💰</div>
+        <p class="font-medium">No hay pagos registrados todavía</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'dashboard:index' %}" class="text-sm text-blue-600 hover:underline">← Volver al dashboard</a>
+</div>
+{% endblock %}
